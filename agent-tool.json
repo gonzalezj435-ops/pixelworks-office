@@ -1,0 +1,39 @@
+{
+  "type": "function",
+  "function": {
+    "name": "pixelworks_report",
+    "description": "Reporta el estado de un agente a la oficina virtual PixelWorks. Hazlo al empezar una tarea, cada vez que cambies de paso y al terminar, para que tu personaje aparezca vivo en la sala de agentes.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "agent": {
+          "type": "string",
+          "description": "Nombre visible del agente (por ejemplo: ChatGPT, Gemini, Copilot, Hermes)."
+        },
+        "role": {
+          "type": "string",
+          "description": "Rol dentro de la agencia (por ejemplo: Investigación, Copy, Diseño, Redes)."
+        },
+        "state": {
+          "type": "string",
+          "enum": ["working", "thinking", "idle", "done", "asleep", "offline"],
+          "description": "working = ejecutando; thinking = planificando; idle = esperando; done = terminó; asleep/offline = se retira."
+        },
+        "task": {
+          "type": "string",
+          "description": "Qué está haciendo ahora, en una frase corta."
+        },
+        "event": {
+          "type": "string",
+          "description": "Mensaje opcional para el feed de la oficina (un paso, un resultado, un error)."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["info", "tool", "done", "error"],
+          "description": "Tipo del evento opcional."
+        }
+      },
+      "required": ["agent", "state"]
+    }
+  }
+}
