@@ -111,6 +111,7 @@ const STATUS_COLOR: Record<string, string> = {
 /* ---------------- interacción con muebles ---------------- */
 
 const SIT_KINDS = new Set(["sofa", "armchair", "chair", "officeChair", "stool"]);
+const COMPUTER_KINDS = new Set(["monitor", "laptop", "computer"]);
 
 const INTERACT_LABEL: Record<string, string> = {
   sofa: "Sentarse",
@@ -119,11 +120,15 @@ const INTERACT_LABEL: Record<string, string> = {
   officeChair: "Sentarse",
   stool: "Sentarse",
   watercooler: "Beber agua",
-  lamp: "Encender / apagar"
+  lamp: "Encender / apagar",
+  monitor: "Usar computadora",
+  laptop: "Usar computadora",
+  computer: "Usar computadora"
 };
 
-function propAction(kind: string): "sit" | "drink" | "toggle" | null {
+function propAction(kind: string): "sit" | "drink" | "toggle" | "computer" | null {
   if (SIT_KINDS.has(kind)) return "sit";
+  if (COMPUTER_KINDS.has(kind)) return "computer";
   if (kind === "watercooler") return "drink";
   if (kind === "lamp") return "toggle";
   return null;
@@ -421,7 +426,8 @@ export default function GameCanvas() {
     standX: number;
     standY: number;
   } | null>(null);
-  const pending = useRef<{ kind: "sit" | "drink" | "toggle"; propIndex: number } | null>(null);
+  const usingComputer = useRef<{ propIndex: number; x: number; y: number } | null>(null);
+  const pending = useRef<{ kind: "sit" | "drink" | "toggle" | "computer"; propIndex: number } | null>(null);
   const drinkingUntil = useRef(0);
   const bubble = useRef<{ text: string; until: number } | null>(null);
   const lampsOff = useRef<Set<string>>(new Set());
@@ -500,6 +506,7 @@ export default function GameCanvas() {
       target.current = null;
       path.current = [];
       seated.current = null;
+      usingComputer.current = null;
       pending.current = null;
       store.set({ floor: spec.floor, roomId: spec.id, panel: null });
       store.toast(`Has entrado en ${spec.name}`, "ok");
@@ -592,6 +599,7 @@ export default function GameCanvas() {
     seated.current = null;
     av.current.x = s.standX;
     av.current.y = s.standY;
+    usingComputer.current = null;
   }
 
   function startInteract(index: number) {
@@ -658,6 +666,17 @@ export default function GameCanvas() {
         };
         a.dir = 1;
         a.moving = false;
+      } else if (pd.kind === "computer") {
+        const seat = seatPoint(spec, pd.propIndex);
+        const ap = approachPoint(spec, pd.propIndex) ?? { x: a.x, y: a.y };
+        if (!seat) return;
+        usingComputer.current = {
+          propIndex: pd.propIndex,
+          x: seat.x,
+          y: seat.y
+        };
+        a.dir = 1;
+        a.moving = false;
       } else if (pd.kind === "drink") {
         drinkingUntil.current = nowMs + 2600;
         bubble.current = null;
@@ -697,7 +716,7 @@ export default function GameCanvas() {
         dpad.right ||
         dpad.up ||
         dpad.down;
-      if (seated.current) {
+      if (seated.current || usingComputer.current) {
         if (!wantsMove) {
           a.moving = false;
           return;
@@ -1071,6 +1090,7 @@ export default function GameCanvas() {
           statusTag(ctx, p.x, p.y - 76, ag.status, ag.accent);
         } else {
           const a = av.current;
+          const usingNow = usingComputer.current;
           if (avatarSeated) {
             const p = P(v, avatarSeated.x, avatarSeated.y);
             drawHabboSit(ctx, p.x, p.y - avatarSeated.lift, AV_STYLE, false, 1.1);
@@ -1083,6 +1103,44 @@ export default function GameCanvas() {
             ctx.stroke();
             ctx.restore();
             nameTag(ctx, p.x, p.y - avatarSeated.lift - 46, "TÚ", "#6fe3ff");
+          } else if (usingNow) {
+            const prop = spec.props[usingNow.propIndex];
+            const p = P(v, usingNow.x, usingNow.y);
+            // avatar sentado frente a la computadora (usando silla de oficina)
+            drawHabboSit(ctx, p.x, p.y - 11, AV_STYLE, false, 1.1);
+            // manos sobre el teclado (animación de escribir)
+            const type = Math.floor(now / 200) % 2;
+            ctx.save();
+            ctx.translate(p.x, p.y - 11);
+            ctx.scale(1.1, 1.1);
+            r(ctx, -4, -2, 3, 3, AV_STYLE.skin);
+            r(ctx, 1, -2, 3, 3, AV_STYLE.skin);
+            r(ctx, -3, -5, 2, 2, "#e8b04b"); // teclado brillo
+            r(ctx, 1, -5, 2, 2, "#e8b04b");
+            if (type === 0) {
+              r(ctx, -3, -6, 1, 1, "#ffffff");
+              r(ctx, 2, -6, 1, 1, "#ffffff");
+            } else {
+              r(ctx, -2, -6, 1, 1, "#ffffff");
+              r(ctx, 3, -6, 1, 1, "#ffffff");
+            }
+            ctx.restore();
+            ctx.save();
+            ctx.globalAlpha = 0.3;
+            ctx.strokeStyle = "#6fe3ff";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.ellipse(p.x, p.y - 8, 11, 3.6, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+            nameTag(ctx, p.x, p.y - 56, "TÚ", "#6fe3ff");
+            // burbuja de escritura
+            const say = type === 0 ? "Escribiendo…" : "Enviando…";
+            const tw = Math.round(say.length * 5.6 + 18);
+            r(ctx, p.x - tw / 2 + 1, p.y - 74 + 1, tw, 20, "rgba(6,10,16,.45)");
+            r(ctx, p.x - tw / 2, p.y - 74, tw, 20, "#f2f8ff");
+            r(ctx, p.x - tw / 2, p.y - 74, 2, 20, "#e8b04b");
+            label(ctx, say, p.x - tw / 2 + 9, p.y - 60, { size: 11, color: "#16283a" });
           } else {
             const p = P(v, a.x, a.y);
             const frame = a.moving ? Math.floor(now / 130) % 4 : 0;
@@ -1414,6 +1472,10 @@ export default function GameCanvas() {
       seated.current.room === spec.id &&
       seated.current.propIndex === propIdx
     ) {
+      standUp();
+      return;
+    }
+    if (usingComputer.current && usingComputer.current.propIndex === propIdx) {
       standUp();
       return;
     }

@@ -72,6 +72,7 @@ const RECEPCION: RoomSpec = {
   props: [
     { kind: "rug", x: 5.6, y: 2.9, w: 2.6, d: 6.4, c: "#a8342f", c2: "#c2453c" },
     { kind: "rug", x: 0.45, y: 8.6, w: 1.3, d: 1.0, c: "#7d2a26", c2: "#a8342f" },
+    { kind: "vendingMachine", x: 0.6, y: 6.2, c: "#e85d75" },
     { kind: "sofa", x: 1.1, y: 5.2, w: 3.3, d: 1.5, c: "#3f6f8f" },
     { kind: "coffeeTable", x: 2.2, y: 7.3, w: 2.1, d: 1.2, c: "#7d5232", c2: "#d96bb1" },
     { kind: "armchair", x: 4.9, y: 6.9, w: 1.3, d: 1.3, c: "#8a5a3a" },
@@ -545,6 +546,7 @@ const DIRECCION: RoomSpec = {
   props: [
     { kind: "rug", x: 2.8, y: 2.4, w: 6.4, d: 4.2, c: "#8a5a2f", c2: "#d9b06a" },
     { kind: "desk", x: 3.4, y: 2.9, w: 4.4, d: 1.4, h: 27, c: "#6b4a30" },
+    { kind: "computer", x: 4.6, y: 3.1, c: "#3a3a3a", c2: "#8fe9ff" },
     { kind: "officeChair", x: 5.4, y: 2.1, c: "#3f2f24" },
     { kind: "chair", x: 4.2, y: 5.0, c: "#8a5a3a" },
     { kind: "chair", x: 6.4, y: 5.0, c: "#8a5a3a" },
@@ -553,6 +555,8 @@ const DIRECCION: RoomSpec = {
     { kind: "coffeeCup", x: 6.6, y: 3.4, z: 27 },
     { kind: "vase", x: 7.2, y: 3.1, z: 27, c: "#6fae9a", c2: "#f0c24b" },
     { kind: "sofa", x: 0.8, y: 5.8, w: 2.8, d: 1.4, c: "#7d3a3a" },
+    { kind: "bed", x: 1.0, y: 7.2, w: 2.2, d: 1.5, c: "#8a5a2f", c2: "#d9b06a" },
+    { kind: "wardrobe", x: 3.6, y: 7.0, c: "#3a3a3a" },
     { kind: "coffeeTable", x: 1.3, y: 7.4, w: 1.8, d: 1.0, c: "#6b4a30" },
     { kind: "shelf", x: 10.9, y: 0.95, w: 1.1, d: 0.7, h: 46, c: "#5b3f2a" },
     { kind: "cabinet", x: 9.7, y: 1.05, w: 1.0, d: 0.8, c: "#7d5a3a" },

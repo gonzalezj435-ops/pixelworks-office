@@ -53,6 +53,12 @@ const DEFAULTS: Record<string, { w: number; d: number; h: number; solid: boolean
   rug: { w: 3, d: 5, h: 0, solid: false },
   monitor: { w: 1.0, d: 0.5, h: 13, solid: false },
   laptop: { w: 0.9, d: 0.7, h: 9, solid: false },
+  computer: { w: 1.4, d: 0.8, h: 26, solid: true },
+  bed: { w: 2.2, d: 1.5, h: 30, solid: true },
+  wardrobe: { w: 1.6, d: 0.8, h: 60, solid: true },
+  vendingMachine: { w: 1.0, d: 0.7, h: 50, solid: true },
+  phone: { w: 0.6, d: 0.4, h: 24, solid: false },
+  arcade: { w: 0.9, d: 0.8, h: 48, solid: true },
   papers: { w: 0.5, d: 0.5, h: 1, solid: false },
   vase: { w: 0.4, d: 0.4, h: 12, solid: false },
   coffeeCup: { w: 0.3, d: 0.3, h: 3, solid: false },
@@ -422,6 +428,140 @@ export function paintProp(ctx: Ctx, v: View, p: Prop, time = 0, lit = true) {
         [[p1.x, p1.y - zz - 9], [p2.x, p2.y - zz - 9], [p2.x, p2.y - zz - 3], [p1.x, p1.y - zz - 3]],
         p.c2 ?? "#8fe9ff"
       );
+      break;
+    }
+
+    case "computer": {
+      contactShadow(ctx, v, x, y, w, d);
+      const leg = darken(c, 0.42);
+      paintBox(ctx, v, x + 0.06, y + 0.06, 0.12, 0.12, h - 3, leg);
+      paintBox(ctx, v, x + w - 0.18, y + 0.06, 0.12, 0.12, h - 3, leg);
+      paintBox(ctx, v, x + 0.06, y + d - 0.18, 0.12, 0.12, h - 3, leg);
+      paintBox(ctx, v, x + w - 0.18, y + d - 0.18, 0.12, 0.12, h - 3, leg);
+      isoBox(ctx, v, x + 0.16, y + d - 0.14, w - 0.32, 0.1, h - 7, {
+        top: darken(c, 0.15),
+        left: darken(c, 0.28),
+        right: darken(c, 0.12)
+      }, 0);
+      isoBox(ctx, v, x + w - 0.55, y + 0.15, 0.42, d - 0.3, h - 4, {
+        top: lighten(c, 0.06),
+        left: darken(c, 0.2),
+        right: darken(c, 0.02)
+      }, 0);
+      isoBox(ctx, v, x, y, w, d, 3, {
+        top: lighten(c, 0.18),
+        left: darken(c, 0.3),
+        right: darken(c, 0.08)
+      }, h - 3);
+      // monitor integrado
+      const m = P(v, x + w / 2 - 0.2, y + 0.15);
+      isoBox(ctx, v, x + w / 2 - 0.5, y, 1.0, 0.5, 10, {
+        top: "#343a4a",
+        left: "#22262f",
+        right: "#2b3040"
+      }, h - 3);
+      poly(ctx, [
+        [m.x, m.y - h + 10],
+        [m.x + 32, m.y - h + 10],
+        [m.x + 32, m.y - h + 3],
+        [m.x, m.y - h + 3]
+      ], p.c2 ?? "#8fe9ff");
+      r(ctx, m.x + 4, m.y - h + 6, 6, 1, "#ffffff");
+      r(ctx, m.x + 4, m.y - h + 8, 12, 1, "#ffffff");
+      break;
+    }
+
+    case "bed": {
+      contactShadow(ctx, v, x, y, w, d);
+      paintBox(ctx, v, x, y, w, d, 8, darken(c, 0.28));
+      isoBox(ctx, v, x, y, w, 0.5, 20, {
+        top: lighten(c, 0.12),
+        left: darken(c, 0.22),
+        right: darken(c, 0.05)
+      }, 8);
+      isoBox(ctx, v, x + 0.2, y + 0.2, w - 0.4, d - 0.4, 6, {
+        top: c2 ?? "#e8b04b",
+        left: darken(c2 ?? "#e8b04b", 0.2),
+        right: c2 ?? "#e8b04b"
+      }, 14);
+      isoBox(ctx, v, x + 0.2, y + d - 0.5, w - 0.4, 0.5, 4, {
+        top: darken(c, 0.1),
+        left: darken(c, 0.3),
+        right: darken(c, 0.05)
+      }, 14);
+      break;
+    }
+
+    case "wardrobe": {
+      contactShadow(ctx, v, x, y, w, d);
+      paintBox(ctx, v, x, y, w, d, h, c);
+      const dd = P(v, x, y + d);
+      ctx.save();
+      ctx.translate(Math.round(dd.x), Math.round(dd.y));
+      ctx.transform(1, 0.5, 0, 1, 0, 0);
+      const sw = w * 32;
+      for (let i = 1; i <= 2; i++) {
+        r(ctx, 4, -i * (h / 3), sw - 8, 1, darken(c, 0.35));
+      }
+      r(ctx, sw / 2 - 6, -(h / 3) + 4, 10, 3, lighten(c, 0.25));
+      ctx.restore();
+      break;
+    }
+
+    case "vendingMachine": {
+      contactShadow(ctx, v, x, y, w, d);
+      paintBox(ctx, v, x, y, w, d, h, c);
+      const dd = P(v, x, y + d);
+      ctx.save();
+      ctx.translate(Math.round(dd.x), Math.round(dd.y));
+      ctx.transform(1, 0.5, 0, 1, 0, 0);
+      const sw = w * 32;
+      // cristal
+      r(ctx, 8, -h + 10, sw - 16, h - 20, "rgba(200,220,255,.35)");
+      r(ctx, 8, -h + 10, sw - 16, 1, "rgba(100,140,180,.6)");
+      // productos
+      const cols = ["#e85d75", "#f0c24b", "#4fc27a", "#8fd8f0"];
+      for (let row = 0; row < 3; row++) {
+        for (let i = 0; i < 4; i++) {
+          r(ctx, 12 + i * 22, -h + 14 + row * (h / 4), 14, 10, cols[(i + row) % cols.length]);
+        }
+      }
+      // botones
+      r(ctx, sw - 14, -h + 20, 6, 6, "#2a2f3e");
+      r(ctx, sw - 14, -h + 28, 6, 6, "#2a2f3e");
+      r(ctx, sw - 14, -h + 36, 6, 6, "#2a2f3e");
+      ctx.restore();
+      break;
+    }
+
+    case "phone": {
+      const pp = P(v, x + 0.2, y + 0.2);
+      r(ctx, pp.x, pp.y - z - 10, 10, 10, "#d0d5dd");
+      r(ctx, pp.x + 1, pp.y - z - 9, 8, 8, "#f8fafc");
+      r(ctx, pp.x + 3, pp.y - z - 7, 4, 4, "#6b7280");
+      r(ctx, pp.x - 2, pp.y - z - 14, 2, 6, "#9ca3af");
+      r(ctx, pp.x + 10, pp.y - z - 14, 2, 6, "#9ca3af");
+      break;
+    }
+
+    case "arcade": {
+      contactShadow(ctx, v, x, y, w, d);
+      paintBox(ctx, v, x, y, w, d, h - 10, c);
+      const dd = P(v, x, y + d);
+      ctx.save();
+      ctx.translate(Math.round(dd.x), Math.round(dd.y));
+      ctx.transform(1, 0.5, 0, 1, 0, 0);
+      const sw = w * 32;
+      r(ctx, 6, -h + 16, sw - 12, h - 22, "#1a1a2e");
+      r(ctx, 8, -h + 14, sw - 16, h - 26, "#000");
+      // pantalla
+      r(ctx, 10, -h + 12, sw - 20, h - 30, "#10b981");
+      r(ctx, 12, -h + 10, sw - 24, h - 34, "#059669");
+      r(ctx, sw / 2 - 4, -h + 40, 8, 4, "#f8fafc");
+      // joystick
+      r(ctx, 16, -h + 60, 6, 6, "#374151");
+      r(ctx, sw - 22, -h + 60, 6, 6, "#374151");
+      ctx.restore();
       break;
     }
 
